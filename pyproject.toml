@@ -1,0 +1,14 @@
+[project]
+name = "neo-synquork"
+version = "0.1.0"
+description = "Gestor local de proyectos Git y sincronización de portfolio."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+neo-synquork = "neo_synquork.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
