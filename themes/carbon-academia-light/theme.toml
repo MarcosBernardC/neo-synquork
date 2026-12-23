@@ -1,0 +1,40 @@
+[theme]
+id = "carbon-academia-light"
+name = "Carbon Academia Light"
+version = "1.0.0"
+background = "light"
+
+[colors]
+background = "#F2F0E8"
+surface = "#E3E1D9"
+foreground = "#343B3A"
+muted = "#626B69"
+selection = "#D8E2D9"
+selection_foreground = "#283631"
+border = "#C8C9C1"
+primary = "#477D91"
+secondary = "#777E9E"
+cursor = "#527568"
+
+success = "#527568"
+warning = "#8A8055"
+error = "#A85F64"
+
+red = "#A85F64"
+red_bright = "#BD777A"
+green = "#527568"
+green_bright = "#719486"
+yellow = "#8A8055"
+yellow_bright = "#A49768"
+blue = "#477D91"
+blue_bright = "#6597AA"
+magenta = "#777E9E"
+magenta_bright = "#9299B8"
+cyan = "#4D8582"
+cyan_bright = "#70A19C"
+purple = "#858EAC"
+white = "#E3E1D9"
+white_bright = "#F8F6EF"
+
+[symbols]
+pointer = "❯"

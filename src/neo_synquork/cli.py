@@ -7,6 +7,7 @@ from neo_synquork.controllers.navigation_controller import NavigationController
 from neo_synquork.core.scanner import scan_projects
 from neo_synquork.views.dashboard import Dashboard
 from neo_synquork.views.terminal import Terminal
+from neo_synquork.themes import ThemeManager
 
 
 def open_project(project: Path) -> None:
@@ -23,6 +24,13 @@ def open_project(project: Path) -> None:
 
 
 def main():
+    theme_manager = ThemeManager()
+
+    if theme_manager.current is None:
+        raise RuntimeError("No themes available")
+
+    theme = theme_manager.current
+
     projects = scan_projects()
     controller = NavigationController(projects)
 
@@ -43,6 +51,7 @@ def main():
                     controller.index,
                     controller.offset,
                     controller.visible_items,
+                    theme,
                 )
 
                 key = terminal.read_key()

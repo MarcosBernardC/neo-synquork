@@ -1,0 +1,40 @@
+[theme]
+id = "carbon-academia"
+name = "Carbon Academia"
+version = "1.0.0"
+background = "dark"
+
+[colors]
+background = "#14161B"
+surface = "#292E35"
+foreground = "#C5D5D1"
+muted = "#59636D"
+selection = "#35443F"
+selection_foreground = "#E0EBE6"
+border = "#45475A"
+primary = "#83AFC0"
+secondary = "#A5AFC9"
+cursor = "#91B7A5"
+
+success = "#91B7A5"
+warning = "#B4BFA0"
+error = "#C98282"
+
+red = "#C98282"
+red_bright = "#D99B98"
+green = "#91B7A5"
+green_bright = "#A8C9B8"
+yellow = "#B4BFA0"
+yellow_bright = "#C8D0AD"
+blue = "#83AFC0"
+blue_bright = "#9BBFD0"
+magenta = "#A5AFC9"
+magenta_bright = "#B8C4D9"
+cyan = "#8FC5C5"
+cyan_bright = "#A8D6D0"
+purple = "#CBA6F7"
+white = "#C5D5D1"
+white_bright = "#E0EBE6"
+
+[symbols]
+pointer = "❯"

@@ -1,15 +1,11 @@
 from pathlib import Path
 import sys
 
+from neo_synquork.themes.models import Theme
+
 
 class Dashboard:
     WIDTH = 54
-
-    RESET = "\033[0m"
-    BOLD = "\033[1m"
-    CYAN = "\033[36m"
-    DIM = "\033[2m"
-    WHITE = "\033[97m"
 
     @classmethod
     def visible_capacity(cls, height: int) -> int:
@@ -22,58 +18,97 @@ class Dashboard:
         index: int,
         offset: int,
         visible_items: int,
+        theme: Theme,
     ) -> None:
         width = cls.WIDTH
 
         start = offset + 1 if items else 0
         end = min(offset + visible_items, len(items))
 
+        border = theme.fg("border", "|")
+
+        horizontal = (
+            theme.fg("border", "+")
+            + theme.fg("border", "-" * width)
+            + theme.fg("border", "+")
+        )
+
+        def row(
+            content: str = "",
+            visible_length: int = 0,
+        ) -> str:
+            padding = max(0, width - visible_length)
+            return f"{border}{content}{' ' * padding}{border}"
+
         lines = [
-            "+" + "-" * width + "+",
-            "|" + " NEO-SYNQUORK".ljust(width) + "|",
-            "|" + " Vim-style project navigator".ljust(width) + "|",
-            "+" + "-" * width + "+",
-            "|" + f" PROJECTS  [{start}-{end}/{len(items)}]".ljust(width) + "|",
-            "|" + " ".ljust(width) + "|",
+            horizontal,
+            row(
+                theme.fg("primary", " NEO-SYNQUORK"),
+                len(" NEO-SYNQUORK"),
+            ),
+            row(
+                theme.fg("muted", " Vim-style project navigator"),
+                len(" Vim-style project navigator"),
+            ),
+            horizontal,
+            row(
+                theme.fg(
+                    "secondary",
+                    f" PROJECTS  [{start}-{end}/{len(items)}]",
+                ),
+                len(f" PROJECTS  [{start}-{end}/{len(items)}]"),
+            ),
+            row(),
         ]
 
         visible = items[offset:offset + visible_items]
 
         if not visible:
-            lines.append("|" + " No projects found".ljust(width) + "|")
+            message = theme.fg("muted", " No projects found")
+            lines.append(row(message, len(" No projects found")))
+
+        pointer_symbol = theme.symbols.get("pointer", "❯")
 
         for i, item in enumerate(visible, start=offset):
-            marker = ">" if i == index else " "
+            selected = i == index
+            marker = pointer_symbol if selected else " "
+
             relative_path = item.parent.relative_to(Path.home())
 
-            name = f"{cls.BOLD}{cls.WHITE}{item.name}{cls.RESET}"
-            path = f"{cls.DIM}{relative_path}{cls.RESET}"
-            pointer = f"{cls.CYAN}{marker}{cls.RESET}"
+            if selected:
+                pointer = theme.fg("primary", marker)
+                name = theme.fg("selection_foreground", item.name)
+            else:
+                pointer = " "
+                name = theme.fg("secondary", item.name)
 
-            lines.append(
-                cls.format_row(
-                    f" {pointer} {name}",
-                    len(f" {marker} {item.name}"),
-                )
-            )
-            lines.append(
-                cls.format_row(
-                    f"   {path}",
-                    len(f"   {relative_path}"),
-                )
-            )
-            lines.append("|" + " ".ljust(width) + "|")
+            name_content = f" {pointer} {name}"
+            name_length = len(f" {marker} {item.name}")
+
+            path = theme.fg("muted", str(relative_path))
+            path_content = f"   {path}"
+            path_length = len(f"   {relative_path}")
+
+            lines.append(row(name_content, name_length))
+            lines.append(row(path_content, path_length))
+            lines.append(row())
 
         lines.extend([
-            "|" + " j/k: Move  gg/G: First/Last  Enter: Select".ljust(width) + "|",
-            "|" + " r: Rescan  q: Quit  Esc: Cancel".ljust(width) + "|",
-            "+" + "-" * width + "+",
+            row(
+                theme.fg(
+                    "secondary",
+                    " j/k: Move  gg/G: First/Last  Enter: Select",
+                ),
+                len(" j/k: Move  gg/G: First/Last  Enter: Select"),
+            ),
+            row(
+                theme.fg("muted", " r: Rescan  q: Quit  Esc: Cancel"),
+                len(" r: Rescan  q: Quit  Esc: Cancel"),
+            ),
+            horizontal,
         ])
 
-        sys.stdout.write("\033[H" + "\r\n".join(lines) + "\r\n")
+        sys.stdout.write(
+            "\033[H" + "\r\n".join(lines) + "\r\n"
+        )
         sys.stdout.flush()
-
-    @classmethod
-    def format_row(cls, content: str, visible_length: int) -> str:
-        padding = max(0, cls.WIDTH - visible_length)
-        return f"|{content}{' ' * padding}|"
