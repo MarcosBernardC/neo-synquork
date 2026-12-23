@@ -19,9 +19,7 @@ class ThemeManager:
         if getattr(sys, "frozen", False):
             self.bundled_themes = Path(sys._MEIPASS) / "themes"
         else:
-            self.bundled_themes = (
-                Path(__file__).resolve().parents[3] / "themes"
-            )
+            self.bundled_themes = Path(__file__).resolve().parents[3] / "themes"
 
         self.current = None
         self.available = {}
