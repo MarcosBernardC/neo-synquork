@@ -38,3 +38,7 @@ white_bright = "#F8F6EF"
 
 [symbols]
 pointer = "❯"
+folder = "󰉋"
+file = "󰈔"
+selected = "󰄬"
+empty = "󰉖"

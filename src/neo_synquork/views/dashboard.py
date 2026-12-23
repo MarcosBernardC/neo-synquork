@@ -1,6 +1,8 @@
 from pathlib import Path
 import sys
 
+from wcwidth import wcswidth
+
 from neo_synquork.themes.models import Theme
 
 
@@ -9,7 +11,15 @@ class Dashboard:
 
     @classmethod
     def visible_capacity(cls, height: int) -> int:
-        return max(1, (height - 9) // 3)
+        return max(1, (height - 7) // 3)
+
+    @staticmethod
+    def symbol(theme: Theme, name: str, fallback: str) -> str:
+        return theme.symbols.get(name, fallback)
+
+    @staticmethod
+    def display_width(value: str) -> int:
+        return max(0, wcswidth(value))
 
     @classmethod
     def render(
@@ -25,90 +35,110 @@ class Dashboard:
         start = offset + 1 if items else 0
         end = min(offset + visible_items, len(items))
 
-        border = theme.fg("border", "|")
+        horizontal = theme.fg("border", "─" * width)
 
-        horizontal = (
-            theme.fg("border", "+")
-            + theme.fg("border", "-" * width)
-            + theme.fg("border", "+")
+        def separator() -> str:
+            return horizontal
+
+        def line(content: str = "", visible_length: int = 0) -> str:
+            padding = max(0, width - visible_length)
+            return f"{content}{' ' * padding}"
+
+        title = "NEO-SYNQUORK"
+        subtitle = "Project navigator"
+
+        counter = f"{index + 1:02d} / {len(items):02d}" if items else "00 / 00"
+
+        subtitle_width = cls.display_width(subtitle)
+        counter_width = cls.display_width(counter)
+        spacing = max(1, width - subtitle_width - counter_width)
+
+        subtitle_line = (
+            theme.fg("muted", subtitle)
+            + " " * spacing
+            + theme.fg("secondary", counter)
         )
 
-        def row(
-            content: str = "",
-            visible_length: int = 0,
-        ) -> str:
-            padding = max(0, width - visible_length)
-            return f"{border}{content}{' ' * padding}{border}"
-
         lines = [
-            horizontal,
-            row(
-                theme.fg("primary", " NEO-SYNQUORK"),
-                len(" NEO-SYNQUORK"),
+            "",
+            line(
+                theme.fg("primary", title),
+                cls.display_width(title),
             ),
-            row(
-                theme.fg("muted", " Vim-style project navigator"),
-                len(" Vim-style project navigator"),
-            ),
-            horizontal,
-            row(
-                theme.fg(
-                    "secondary",
-                    f" PROJECTS  [{start}-{end}/{len(items)}]",
-                ),
-                len(f" PROJECTS  [{start}-{end}/{len(items)}]"),
-            ),
-            row(),
+            line(subtitle_line, width),
+            separator(),
+            "",
         ]
 
         visible = items[offset:offset + visible_items]
 
         if not visible:
-            message = theme.fg("muted", " No projects found")
-            lines.append(row(message, len(" No projects found")))
+            empty = cls.symbol(theme, "empty", "∅")
+            message = f"  {empty} No projects found"
 
-        pointer_symbol = theme.symbols.get("pointer", "❯")
+            lines.append(
+                line(
+                    theme.fg("muted", message),
+                    cls.display_width(message),
+                )
+            )
+
+        pointer_symbol = cls.symbol(theme, "pointer", "❯")
+        folder_symbol = cls.symbol(theme, "folder", "📁")
 
         for i, item in enumerate(visible, start=offset):
             selected = i == index
-            marker = pointer_symbol if selected else " "
 
+            marker = pointer_symbol if selected else " "
             relative_path = item.parent.relative_to(Path.home())
 
-            if selected:
-                pointer = theme.fg("primary", marker)
-                name = theme.fg("selection_foreground", item.name)
-            else:
-                pointer = " "
-                name = theme.fg("secondary", item.name)
+            pointer = (
+                theme.fg("primary", marker)
+                if selected else " "
+            )
 
-            name_content = f" {pointer} {name}"
-            name_length = len(f" {marker} {item.name}")
+            folder = theme.fg("primary", folder_symbol)
 
-            path = theme.fg("muted", str(relative_path))
-            path_content = f"   {path}"
-            path_length = len(f"   {relative_path}")
+            name = (
+                theme.fg("selection_foreground", item.name)
+                if selected
+                else theme.fg("secondary", item.name)
+            )
 
-            lines.append(row(name_content, name_length))
-            lines.append(row(path_content, path_length))
-            lines.append(row())
+            prefix = f" {marker} {folder_symbol} "
+            content = f" {pointer} {folder} {name}"
+
+            lines.append(
+                line(content, cls.display_width(prefix + item.name))
+            )
+
+            path_text = f"     {relative_path}"
+
+            lines.append(
+                line(
+                    theme.fg("muted", path_text),
+                    cls.display_width(path_text),
+                )
+            )
 
         lines.extend([
-            row(
+            separator(),
+            line(
                 theme.fg(
                     "secondary",
-                    " j/k: Move  gg/G: First/Last  Enter: Select",
+                    "j/k Navigate  gg/G First/Last  Enter Open",
                 ),
-                len(" j/k: Move  gg/G: First/Last  Enter: Select"),
+                cls.display_width(
+                    "j/k Navigate  gg/G First/Last  Enter Open"
+                ),
             ),
-            row(
-                theme.fg("muted", " r: Rescan  q: Quit  Esc: Cancel"),
-                len(" r: Rescan  q: Quit  Esc: Cancel"),
+            line(
+                theme.fg("muted", "r Rescan  q Quit  Esc Cancel"),
+                cls.display_width("r Rescan  q Quit  Esc Cancel"),
             ),
-            horizontal,
         ])
 
         sys.stdout.write(
-            "\033[H" + "\r\n".join(lines) + "\r\n"
+            "\033[H" + "\r\n".join(lines) + "\033[J"
         )
         sys.stdout.flush()

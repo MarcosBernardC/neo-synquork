@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "Gestor local de proyectos Git y sincronización de portfolio."
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "wcwidth>=0.9.6",
+]
 
 [project.scripts]
 neo-synquork = "neo_synquork.cli:main"
