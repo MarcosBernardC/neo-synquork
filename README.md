@@ -2,110 +2,119 @@
 
 **Gestor local de proyectos Git con interfaz TUI inspirada en Vim.**
 
-Neo-Synquork nace para centralizar la organización, navegación y seguimiento de proyectos de desarrollo almacenados localmente, manteniendo una conexión sencilla con su presencia pública en GitHub y un portfolio personal.
+Neo-Synquork es una herramienta de terminal diseñada para centralizar la organización y navegación de proyectos de desarrollo almacenados localmente.
 
-El objetivo es tener una herramienta ligera, rápida y completamente controlada desde la terminal para gestionar proyectos sin depender de interfaces gráficas ni servicios externos.
+Su propósito es ofrecer un entorno ligero, rápido y personalizable para descubrir repositorios Git, navegar entre proyectos y acceder directamente a ellos desde Neovim.
 
-## Objetivos
+> La terminal es el espacio de trabajo. Vim es la inspiración. Los proyectos son el centro de la experiencia.
 
-- **Descubrimiento:** localizar y registrar repositorios Git almacenados en el equipo.
-- **Organización:** clasificar proyectos según su estado de desarrollo.
-- **Navegación:** acceder rápidamente a los proyectos y abrirlos en Neovim.
-- **Seguimiento:** cambiar estados y organizar directorios de proyectos.
-- **Portfolio:** seleccionar qué proyectos se publican y exportar sus datos en JSON.
-- **Gestión local:** mantener proyectos personales aunque no estén publicados en GitHub.
+## Características
 
-## Estados de los proyectos
-
-Los proyectos se organizan en cuatro categorías:
-
-| Estado | Descripción |
-|---|---|
-| `active` | Proyectos en desarrollo. |
-| `completed` | Proyectos finalizados. |
-| `paused` | Proyectos temporalmente detenidos. |
-| `other` | Proyectos locales que no encajan en las categorías anteriores. |
-
-La clasificación local es independiente de la publicación en el portfolio.
+- **Descubrimiento automático:** localiza repositorios Git almacenados en el equipo.
+- **Navegación Vim:** selección mediante teclado y desplazamiento dinámico.
+- **Integración con Neovim:** abre proyectos directamente con Neo-tree.
+- **Dashboard TUI:** interfaz de terminal con renderizado ANSI y símbolos Nerd Font.
+- **Motor de temas:** personalización visual mediante archivos TOML.
+- **Persistencia:** conserva la selección del tema entre ejecuciones.
+- **Ejecución independiente:** permite utilizar un binario sin instalar Python ni uv en tiempo de ejecución.
 
 ## Interfaz
 
-Neo-Synquork utiliza una interfaz de terminal (TUI) inspirada en la experiencia de navegación de Vim.
+Neo-Synquork utiliza una interfaz de terminal que prioriza la navegación mediante teclado.
 
-La interacción prioriza los atajos de teclado:
-
-| Tecla | Acción |
+| Atajo | Acción |
 |---|---|
-| `j` / `k` | Mover selección. |
-| `↑` / `↓` | Navegar por la lista. |
-| `gg` | Ir al primer elemento. |
-| `G` | Ir al último elemento. |
-| `Enter` | Seleccionar. |
-| `Esc` | Cancelar o regresar. |
-| `q` | Salir. |
-| `/` | Buscar. |
-| `:` | Ejecutar comandos. |
+| `j` / `k` | Mover selección |
+| `↑` / `↓` | Navegar |
+| `gg` | Ir al primer elemento |
+| `G` | Ir al último elemento |
+| `Enter` | Abrir proyecto |
+| `Esc` | Cancelar o regresar |
+| `q` | Salir |
+| `/` | Buscar |
+| `:` | Comandos |
 
-La interfaz se desarrollará sin dependencias externas de renderizado, utilizando secuencias ANSI y controles nativos de terminal.
+## Temas
 
-## Arquitectura
+Neo-Synquork incorpora dos temas:
 
-El proyecto sigue el patrón **MVC (Model-View-Controller)**:
+- **Carbon Academia:** variante oscura.
+- **Carbon Academia Light:** variante clara.
 
-- `models/`: representación y estado de los proyectos.
-- `views/`: interfaz de terminal y componentes visuales.
-- `controllers/`: navegación, interacción y coordinación.
-- `core/`: operaciones de dominio, descubrimiento, movimiento y portfolio.
-- `config/`: configuración de la aplicación.
+Los temas personalizados pueden almacenarse en:
 
-## Tecnologías
+`~/.config/neo-synquork/themes/`
 
-- Python 3.12+
-- [uv](https://docs.astral.sh/uv/)
-- Git
-- ANSI Escape Sequences
-- Unittest
+La configuración se conserva en:
 
-Sin dependencias externas para la interfaz de terminal.
+`~/.config/neo-synquork/config.toml`
 
-## Instalación y desarrollo
+## Instalación
 
-```fish
+### Desde el código fuente
+
+Requisitos: Python 3.12 o superior y [uv](https://docs.astral.sh/uv/).
+
+```bash
 git clone git@github.com:MarcosBernardC/neo-synquork.git
 cd neo-synquork
-
 uv sync
 uv run neo-synquork
 ```
 
-Ejecutar las pruebas:
+### Binario independiente
 
-```fish
-uv run python -m unittest discover -s tests -v
+Puedes compilar el ejecutable con PyInstaller.
+
+```bash
+uv run pyinstaller \
+    --clean \
+    --noconfirm \
+    --onefile \
+    --name neo-synquork \
+    --paths src \
+    --add-data "themes:themes" \
+    src/neo_synquork/__main__.py
 ```
 
-## Roadmap
+El ejecutable se genera en `dist/neo-synquork`.
 
-- [x] Inicializar el proyecto Python.
-- [x] Implementar navegación básica estilo Vim.
-- [x] Crear la primera interfaz TUI con secuencias ANSI.
-- [ ] Completar la arquitectura MVC.
-- [ ] Implementar descubrimiento automático de repositorios Git.
-- [ ] Registrar, listar y buscar proyectos.
-- [ ] Abrir proyectos desde la TUI con Neovim.
-- [ ] Gestionar estados y movimiento de proyectos.
-- [ ] Administrar proyectos publicados en el portfolio.
-- [ ] Exportar información del portfolio a JSON.
-- [ ] Añadir pruebas unitarias y de integración para el núcleo.
+Para instalarlo:
+
+```bash
+install -Dm755 dist/neo-synquork ~/.local/bin/ns
+```
+
+Después podrás ejecutarlo desde cualquier directorio:
+
+```bash
+ns
+```
+
+Asegúrate de que `~/.local/bin` esté incluido en tu `PATH`.
+
+## Documentación técnica
+
+La documentación de desarrollo se encuentra junto al código fuente.
+
+- [Arquitectura general](src/neo_synquork/README.md)
+- [Controllers](src/neo_synquork/controllers/README.md)
+- [Core](src/neo_synquork/core/README.md)
+- [Themes](src/neo_synquork/themes/README.md)
+- [Views](src/neo_synquork/views/README.md)
+
+## Estado del proyecto
+
+**Desarrollo temprano · `0.1.0` en preparación.**
+
+Neo-Synquork continúa en desarrollo. Algunas funcionalidades de gestión y organización de proyectos todavía forman parte del roadmap.
 
 ## Filosofía
 
-Neo-Synquork busca ser una herramienta pequeña, extensible y transparente.
+Una herramienta pequeña, extensible y transparente.
 
-La terminal es el espacio de trabajo, Vim es la inspiración y los proyectos son el centro de la experiencia.
+Sin frameworks innecesarios para renderizar la terminal, con control directo sobre los proyectos locales y una experiencia centrada en el teclado.
 
 ---
-
-**Estado:** desarrollo temprano.
 
 **Repositorio:** [MarcosBernardC/neo-synquork](https://github.com/MarcosBernardC/neo-synquork)
