@@ -67,7 +67,6 @@ class Dashboard:
             ),
             line(subtitle_line, width),
             separator(),
-            "",
         ]
 
         visible = items[offset:offset + visible_items]

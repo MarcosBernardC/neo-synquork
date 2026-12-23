@@ -37,7 +37,7 @@ white = "#C5D5D1"
 white_bright = "#E0EBE6"
 
 [symbols]
-pointer = "❯"
+pointer = "󰜴"
 folder = "󰉋"
 file = "󰈔"
 selected = "󰄬"
