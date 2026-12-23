@@ -1,44 +1,28 @@
-import sys
 import subprocess
+import sys
 from pathlib import Path
 
-from neo_synquork.controllers.navigation_controller import (
-    NavigationController,
-)
+from neo_synquork.controllers.navigation_controller import NavigationController
+from neo_synquork.core.scanner import scan_projects
 from neo_synquork.views.dashboard import Dashboard
 from neo_synquork.views.terminal import Terminal
 
 
-PROJECTS_DIR = Path.home() / "Documents/dev/active"
-
-
-def open_project(project: str) -> None:
-    project_path = PROJECTS_DIR / project
-
-    if not project_path.is_dir():
-        print(f"\n  Project not found: {project_path}")
+def open_project(project: Path) -> None:
+    if not project.is_dir():
+        print(f"\n  Project not found: {project}")
         input("\n  Press Enter to continue...")
         return
 
     subprocess.run(
-        [
-            "nvim",
-            "-c",
-            "Neotree show",
-        ],
-        cwd=project_path,
+        ["nvim", "-c", "Neotree show"],
+        cwd=project,
         check=False,
     )
 
 
 def main():
-    projects = [
-        "ohm-tui",
-        "showmekeyglow",
-        "stillness",
-        "neo-synquork",
-    ]
-
+    projects = scan_projects()
     controller = NavigationController(projects)
 
     try:
@@ -56,7 +40,14 @@ def main():
                 key = terminal.read_key()
                 action = controller.handle_key(key)
 
-                if action == "select":
+                if action == "refresh":
+                    controller.items = scan_projects()
+                    controller.index = min(
+                        controller.index,
+                        max(len(controller.items) - 1, 0),
+                    )
+
+                elif action == "select":
                     terminal.__exit__(None, None, None)
                     open_project(controller.selected)
                     terminal.__enter__()

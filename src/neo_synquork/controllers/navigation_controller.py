@@ -7,6 +7,9 @@ class NavigationController:
         self.selected = None
 
     def handle_key(self, key: str) -> str | None:
+        if key == "r":
+            return "refresh"
+
         if not self.items:
             if key == "q":
                 self.running = False

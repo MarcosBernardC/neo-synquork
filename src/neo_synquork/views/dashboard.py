@@ -1,3 +1,6 @@
+from pathlib import Path
+
+
 class Dashboard:
     WIDTH = 54
 
@@ -16,15 +19,14 @@ class Dashboard:
 
         for i, item in enumerate(items):
             marker = ">" if i == index else " "
-            lines.append(
-                "|" + f" {marker} {item}".ljust(width)[:width] + "|"
-            )
+            relative_path = item.parent.relative_to(Path.home())
+            label = f"{item.name}  [{relative_path}]"
+            lines.append("|" + f" {marker} {label}".ljust(width)[:width] + "|")
 
         lines.extend([
             "|" + " ".ljust(width) + "|",
-            "+" + "-" * width + "+",
             "|" + " j/k: Move  gg/G: First/Last  Enter: Select".ljust(width) + "|",
-            "|" + " q: Quit  Esc: Cancel".ljust(width) + "|",
+            "|" + " r: Rescan  q: Quit  Esc: Cancel".ljust(width) + "|",
             "+" + "-" * width + "+",
         ])
 
