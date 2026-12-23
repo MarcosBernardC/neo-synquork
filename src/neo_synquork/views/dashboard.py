@@ -12,19 +12,37 @@ class Dashboard:
     WHITE = "\033[97m"
 
     @classmethod
-    def render(cls, items: list[Path], index: int) -> None:
+    def visible_capacity(cls, height: int) -> int:
+        return max(1, (height - 9) // 3)
+
+    @classmethod
+    def render(
+        cls,
+        items: list[Path],
+        index: int,
+        offset: int,
+        visible_items: int,
+    ) -> None:
         width = cls.WIDTH
+
+        start = offset + 1 if items else 0
+        end = min(offset + visible_items, len(items))
 
         lines = [
             "+" + "-" * width + "+",
             "|" + " NEO-SYNQUORK".ljust(width) + "|",
             "|" + " Vim-style project navigator".ljust(width) + "|",
             "+" + "-" * width + "+",
-            "|" + " PROJECTS".ljust(width) + "|",
+            "|" + f" PROJECTS  [{start}-{end}/{len(items)}]".ljust(width) + "|",
             "|" + " ".ljust(width) + "|",
         ]
 
-        for i, item in enumerate(items):
+        visible = items[offset:offset + visible_items]
+
+        if not visible:
+            lines.append("|" + " No projects found".ljust(width) + "|")
+
+        for i, item in enumerate(visible, start=offset):
             marker = ">" if i == index else " "
             relative_path = item.parent.relative_to(Path.home())
 

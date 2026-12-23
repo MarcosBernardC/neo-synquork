@@ -1,3 +1,4 @@
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -32,9 +33,16 @@ def main():
             while controller.running:
                 terminal.clear()
 
+                height = shutil.get_terminal_size().lines
+                controller.set_visible_items(
+                    Dashboard.visible_capacity(height)
+                )
+
                 Dashboard.render(
                     controller.items,
                     controller.index,
+                    controller.offset,
+                    controller.visible_items,
                 )
 
                 key = terminal.read_key()
@@ -46,6 +54,7 @@ def main():
                         controller.index,
                         max(len(controller.items) - 1, 0),
                     )
+                    controller.ensure_visible()
 
                 elif action == "select":
                     terminal.__exit__(None, None, None)
